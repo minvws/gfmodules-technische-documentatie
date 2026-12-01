@@ -1,4 +1,4 @@
-{{- $service := index (where site.Data.services "id" .Page.Params.service) 0 -}}
+{{- $service := index (where hugo.Data.services "id" .Page.Params.service) 0 -}}
 {{- $address := printf "%s%s" $service.base_path (.Get "path") -}}
 {{- if .Get "oauth" -}}
   {{- $address = printf "%s%s%s" $service.oauth.url_placeholder $service.oauth.base_path (.Get "path") -}}
