@@ -1,4 +1,4 @@
-{{- $entries := site.Data.changelog -}}
+{{- $entries := hugo.Data.changelog -}}
 {{- with .Get "limit" -}}
   {{- $entries = first (int .) $entries -}}
 {{- end -}}
@@ -7,7 +7,7 @@
 <div class="filters" data-filter-group="cl">
   <span class="filter-label">Filter:</span>
   <button class="filter-btn active" data-filter="all">Alle</button>
-  {{ range site.Data.services }}
+  {{ range hugo.Data.services }}
   <button class="filter-btn" data-filter="{{ .id }}">{{ .name }}</button>
   {{ end }}
 </div>

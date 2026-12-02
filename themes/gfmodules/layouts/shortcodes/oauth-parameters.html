@@ -1,4 +1,4 @@
-{{- $service := index (where site.Data.services "id" .Page.Params.service) 0 -}}
+{{- $service := index (where hugo.Data.services "id" .Page.Params.service) 0 -}}
 {{- $oauth := $service.oauth -}}
 <div class="oauth-parameters-wrap" tabindex="0" role="region" aria-label="OAuth-parameters voor {{ $service.name }}">
 
