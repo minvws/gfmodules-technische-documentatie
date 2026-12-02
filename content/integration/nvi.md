@@ -56,9 +56,9 @@ De NVI registreert de beschikbaarheid van patiëntgegevens per zorgaanbieder en 
 
 {{% column %}}
 
-#### Datahoudende zorgaanbieder (bron) {#bron-registreert-beschikbaarheid}
+#### Datahoudende zorgaanbieder {#bron-registreert-beschikbaarheid}
 
-De datahoudende zorgaanbieder maakt de beschikbaarheid van patiëntgegevens vindbaar en houdt de eigen registraties actueel. Een client registreert namens de zorgaanbieder en het bronsysteem.
+Het bronsysteem treedt op als client van de NVI en registreert namens de zorgaanbieder dat er patiëntgegevens beschikbaar zijn. De zorgaanbieder houdt deze registraties actueel.
 
 {{% /column %}}
 
