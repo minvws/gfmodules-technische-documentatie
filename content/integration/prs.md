@@ -323,13 +323,13 @@ Directe exchanges gebruiken de volgende velden:
 
 | Veld                    | Type             | Betekenis                                                                        |
 | ----------------------- | ---------------- | -------------------------------------------------------------------------------- |
-| `personalId`            | String of object | `NL:bsn:950000012`, of `{"landCode":"NL","type":"bsn","value":"950000012"}`.     |
+| `personalId`            | String of object | `NL:BSN:950000012`, of `{"landCode":"NL","type":"BSN","value":"950000012"}`.     |
 | `recipientOrganization` | String           | OIN van de ontvanger met prefix `oin:`, bijvoorbeeld `oin:00000099000000001000`. |
 | `recipientScope`        | String           | Afgesproken domein van de ontvanger; 1–100 tekens, zonder `\|`.                  |
 
 Het OIN telt 20 posities: acht cijfers voor de prefix, een hoofdnummer van acht of negen alfanumerieke tekens en respectievelijk vier of drie afsluitende nullen. Geef een OIN altijd als string door, zodat voorloopnullen behouden blijven.
 
-Het persoonsnummertype is `bsn`. De PRS normaliseert de landcode naar hoofdletters, het type naar kleine letters en verwijdert witruimte rondom het nummer. Voor dit type moet het persoonsnummer negen cijfers bevatten en aan de elfproef voldoen. Gebruik het nummer als string om voorloopnullen te behouden. De voorbeelden gebruiken een testwaarde.
+Het persoonsnummertype is `BSN`. Gebruik hoofdletters voor zowel de landcode als het type. De PRS verwijdert witruimte rondom het nummer. Voor dit type moet het persoonsnummer negen cijfers bevatten en aan de elfproef voldoen. Gebruik het nummer als string om voorloopnullen te behouden. De voorbeelden gebruiken een testwaarde.
 
 De ontvangende organisatie moet geregistreerd zijn, het gevraagde pseudoniemtype mogen ontvangen en een publieke sleutel hebben voor het domein. Voor directe pseudonimisering is ook een actieve berekeningssleutelversie nodig. De aanvragende organisatie moet het betreffende type mogen aanvragen.
 
@@ -350,7 +350,7 @@ curl --fail-with-body -sS -X POST \
   -H "Content-Type: application/json" \
   -H "Accept: application/jwe" \
   -d '{
-    "personalId": {"landCode":"NL","type":"bsn","value":"950000012"},
+    "personalId": {"landCode":"NL","type":"BSN","value":"950000012"},
     "recipientOrganization": "oin:00000099000000001000",
     "recipientScope": "zorgportaal"
   }' \
@@ -379,7 +379,7 @@ Lever **precies één** van de velden `personalId` en `reversiblePseudonym` aan,
 
 ```json
 {
-  "personalId": "NL:bsn:950000012",
+  "personalId": "NL:BSN:950000012",
   "recipientOrganization": "oin:00000099000000001000",
   "recipientScope": "zorgportaal"
 }
@@ -450,7 +450,7 @@ curl --fail-with-body -sS -X POST \
 
 Gebruik de ontsleutelde `subject`-waarde van het oorspronkelijke pseudoniem; de JWE zelf is geen geldige invoer. Het prefix `pseudonym:reversible:` is optioneel.
 
-De respons is `201 Created` met `Content-Type: application/jwe` en het compacte JWE-token rechtstreeks in de body. Na ontsleuteling bevat `subject` het persoonsnummer als string, bijvoorbeeld `NL:bsn:950000012`.
+De respons is `201 Created` met `Content-Type: application/jwe` en het compacte JWE-token rechtstreeks in de body. Na ontsleuteling bevat `subject` het persoonsnummer als string, bijvoorbeeld `NL:BSN:950000012`.
 
 Een ongeldig pseudoniem of een pseudoniem van een andere organisatie leidt tot `400`; heeft de aanvrager niet de vereiste bevoegdheid, dan volgt `403`; een onbekende of onbevoegde ontvanger of ontbrekende ontvangstsleutel leidt tot `404`; en een niet meer beschikbare sleutelversie tot `410`. Zie ook de algemene [foutafhandeling](#foutafhandeling).
 
@@ -475,7 +475,7 @@ De claims zijn:
 
 | Claim           | Betekenis                                                                                                                                                       |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `subject`       | `pseudonym:reversible:<waarde>`, `pseudonym:irreversible:<waarde>`, `pseudonym:eval:<waarde>` of bij het terugleveren van een persoonsnummer `NL:bsn:<waarde>`. |
+| `subject`       | `pseudonym:reversible:<waarde>`, `pseudonym:irreversible:<waarde>`, `pseudonym:eval:<waarde>` of bij het terugleveren van een persoonsnummer `NL:BSN:<waarde>`. |
 | `aud`           | Ontvanger als `oin:<oin>`.                                                                                                                                      |
 | `scope`         | Het aangevraagde domein (`recipientScope`).                                                                                                                     |
 | `version`       | Payloadformaat `"1.1"`; dit is geen berekeningssleutelversie.                                                                                                   |
