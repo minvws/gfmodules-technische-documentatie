@@ -481,7 +481,7 @@ De claims zijn:
 | `version`       | Payloadformaat `"1.1"`; dit is geen berekeningssleutelversie.                                                                                                   |
 | `iat`           | Uitgiftetijd als Unix-timestamp in seconden.                                                                                                                    |
 | `exp`           | Vervaltijd, 300 seconden na `iat`.                                                                                                                              |
-| `keyVersion`    | Gebruikte sleutelversie bij het aanvragen van directe pseudoniemen; ontbreekt bij het terugleveren van een persoonsnummer.                                      |
+| `keyVersion`    | Gebruikte, hoogste actieve sleutelversie bij directe pseudoniemen en OPRF; ontbreekt bij het terugleveren van een persoonsnummer.                               |
 | `extraVersions` | Oudere actieve uitkomsten bij niet-omkeerbare pseudoniemen en OPRF.                                                                                             |
 | `iss`           | Alleen bij een ondertekend JWT: de uitgever, het basisadres van de PRS (`{{% service "url_placeholder" %}}`).                                                   |
 
@@ -666,7 +666,7 @@ De respons is `200 OK` met `Content-Type: application/json`:
 { "jwe": "<compact-jwe-token>" }
 ```
 
-Na ontsleuteling bevat het veld `subject` de hoogste actieve evaluatie als `pseudonym:eval:<base64url-evaluatie>`. Het veld `extraVersions` bevat oudere actieve evaluaties met hun versienummer als sleutel, bijvoorbeeld `{"1":"<base64url-evaluatie>"}`. Als er geen oudere actieve versie is, bevat `extraVersions` een leeg object. Iedere evaluatie moet met dezelfde blind factor afzonderlijk worden geünblind.
+Na ontsleuteling bevat het veld `subject` de hoogste actieve evaluatie als `pseudonym:eval:<base64url-evaluatie>`. `keyVersion` noemt de versie daarvan. Het veld `extraVersions` bevat oudere actieve evaluaties met hun versienummer als sleutel, bijvoorbeeld `{"1":"<base64url-evaluatie>"}`. Als er geen oudere actieve versie is, bevat `extraVersions` een leeg object. Iedere evaluatie moet met dezelfde blind factor afzonderlijk worden geünblind.
 
 Voorbeeld van de ontsleutelde inhoud:
 
@@ -678,6 +678,7 @@ Voorbeeld van de ontsleutelde inhoud:
   "version": "1.1",
   "iat": 1791977856,
   "exp": 1791978156,
+  "keyVersion": 3,
   "extraVersions": {
     "1": "<evaluatie-met-sleutelversie-1>",
     "2": "<evaluatie-met-sleutelversie-2>"
@@ -886,7 +887,7 @@ Een versie is actief wanneer `removed_at` leeg is, `from_dt` is bereikt en `unti
 
 Een versieobject bevat `id` (UUID), `organization_id` (interne organisatie-UUID), `version` (integer), `from_dt`, `until_dt` en `removed_at`. Tijdstippen bevatten een tijdzone, bijvoorbeeld `2026-11-01T00:00:00Z`. `until_dt` en `removed_at` kunnen `null` zijn.
 
-Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven starttijd mag in het verleden liggen. Een opgegeven `until_dt` moet in de toekomst en na `from_dt` liggen. Er moet al een versie voor de organisatie bestaan; anders volgt `409` en moet de initiële inrichting worden geregeld. `PUT` wijzigt alleen `until_dt`; een opgegeven eindtijd moet in de toekomst liggen. `null` of een lege JSON-body wist de bestaande eindtijd.
+Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven starttijd mag in het verleden liggen. Een opgegeven `until_dt` moet in de toekomst en na `from_dt` liggen. Er moet al een versie voor de organisatie bestaan; anders volgt `409` en moet de initiële inrichting worden geregeld. `PUT` wijzigt alleen `until_dt` van een versie die nog niet is verlopen; een opgegeven eindtijd moet in de toekomst en na `from_dt` van die versie liggen. `null` of een lege JSON-body wist de bestaande eindtijd.
 
 #### Rotatie uitvoeren
 
@@ -895,7 +896,7 @@ Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven startti
 3. [Migreer je opgeslagen pseudoniemen](#sleutelversies-migreren) in de overgangsperiode.
 4. Rond de migratie af voordat de oude versie afloopt. Een afzonderlijk opruimproces verwijdert het verlopen berekeningssleutelmateriaal en registreert `removed_at`.
 
-Een omkeerbaar pseudoniem kan **alleen** worden teruggeleverd zolang zijn sleutelversie actief is. Daarna volgt `410 Gone`, ook als het opruimproces de versie nog niet heeft verwijderd. Er is geen beheerroute om een verwijderde versie te herstellen. Het wijzigen van een versie die al is verwijderd geeft `409`.
+Een omkeerbaar pseudoniem kan **alleen** worden teruggeleverd zolang zijn sleutelversie actief is. Daarna volgt `410 Gone`, ook als het opruimproces de versie nog niet heeft verwijderd. Er is geen beheerroute om een verwijderde versie te herstellen. Het wijzigen van een versie die al is verlopen of verwijderd geeft `409`.
 
 #### Voorbeeld: sleutelversie roteren
 
@@ -917,7 +918,7 @@ curl --fail-with-body -sS -X POST \
   "{{% service "url_placeholder" %}}{{% service "base_path" %}}/administration/key-versions"
 ```
 
-De respons is `201 Created`. Bij aanmelding krijgt je organisatie versie `0`, dus de eerste rotatie geeft versie `1`:
+De respons is `201 Created`. Een organisatie die voor het eerst wordt aangemeld, krijgt versie `0`, dus de eerste rotatie geeft versie `1`:
 
 ```json
 {
@@ -947,7 +948,7 @@ curl --fail-with-body -sS -X PUT \
 
 Vanaf het moment dat een nieuwe versie actief is, levert elke nieuwe aanvraag voor een persoon een ander pseudoniem op. De PRS slaat geen pseudoniemen op en maakt ze niet opnieuw aan: wat je al hebt opgeslagen, blijft ongewijzigd en valt onder de oude versie. Migreren kan alleen in de overgangsperiode: van de start van de nieuwe versie tot de `until_dt` van de oude versie. Die eindtijd kies je zelf met `PUT`. Je kunt de eindtijd verlengen zolang die nog niet is verstreken.
 
-Bewaar bij elke waarde onder welke versie die valt, zodat je weet wat nog moet worden gemigreerd. `subject` bevat altijd de waarde van de hoogste actieve versie. Bij directe pseudoniemen noemt `keyVersion` die versie. Bij OPRF ontbreekt dat veld: het is de hoogste versie die op dat moment actief is (`GET /administration/key-versions`).
+Bewaar bij elke waarde onder welke versie die valt, zodat je weet wat nog moet worden gemigreerd. `subject` bevat altijd de waarde van de hoogste actieve versie, en `keyVersion` noemt die versie.
 
 | Soort           | Tijdens de overgangsperiode                                                                                                                                                                                                                                                                                                                                                                                                                                          | Na afloop van de oude versie                                                                                                       |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -962,8 +963,8 @@ Niet-omkeerbare pseudoniemen en OPRF-uitkomsten kun je dus alleen migreren voor 
 - Houd altijd minstens één versie actief. Zonder actieve versie krijgen verzenders `404`, alsof je organisatie onbekend is. Verhelp dit door een nieuwe versie aan te maken die direct actief is (`POST` zonder body).
 - Een nieuwe versie beëindigt de oude niet. Geef de oude versie een eindtijd. Anders berekent de PRS elke niet-omkeerbare en OPRF-aanvraag voor beide versies.
 - Geef je de nieuwe versie een latere `from_dt`, laat de oude `until_dt` dan ruim daarna liggen. Zonder overlap is er geen overgangsperiode en kun je niets migreren. Ligt de oude eindtijd vóór de nieuwe start, dan krijgen verzenders bovendien `404` tot de nieuwe versie start. De PRS controleert dit niet.
-- Verleng een eindtijd voordat die verstrijkt. Een verstreken `until_dt` is definitief.
-- Stuur niet tegelijk twee `POST`-aanroepen voor een nieuwe versie. Krijg je een serverfout, vraag dan eerst de versies op: misschien is er al een nieuwe versie.
+- Verleng een eindtijd voordat die verstrijkt. Een verlopen versie kun je niet meer wijzigen (`409`); dan helpt alleen een nieuwe versie, met nieuwe pseudoniemen. Controleer daarom elke eindtijd op je huidige versie.
+- Wordt je organisatie afgemeld, dan eindigen al haar versies en worden de sleutels vernietigd. Wordt je organisatie daarna weer actief gemaakt of opnieuw aangemeld, dan begin je met een nieuwe versie. De pseudoniemen die je dan ontvangt, zijn **niet** te koppelen aan die van vóór de afmelding. Afmelden, weer actief maken en opnieuw aanmelden regelt de beheerder.
 
 #### Afhankelijkheden
 
@@ -1023,7 +1024,7 @@ Bij ongeldige requestvelden is de status `422` en bevat `detail` een lijst van v
 | `400`  | Ongeldig persoonsnummer, ongeldig omkeerbaar pseudoniem of ongeldige OPRF-groepsinvoer. Corrigeer de invoer.                                                                                                               |
 | `403`  | Ontbrekende of ongeldige autorisatiecontext, verkeerde audience, ontbrekende scope, onbekende aanvragende organisatie of de aanvrager heeft niet de vereiste bevoegdheid. Controleer registratie en token.                 |
 | `404`  | Ontvanger onbekend of niet bevoegd, ontvangstsleutel voor het domein ontbreekt, geen actieve berekeningssleutelversie, of gevraagd beheerobject bestaat niet voor de eigen organisatie. Controleer de ontvangerinrichting. |
-| `409`  | Domein al gekoppeld aan een andere sleutel, geen initiële sleutelversie om te roteren, of wijziging van een al verwijderde versie. Controleer de bestaande inrichting.                                                     |
+| `409`  | Domein al gekoppeld aan een andere sleutel, geen initiële sleutelversie om te roteren, of wijziging van een al verlopen of verwijderde versie. Controleer de bestaande inrichting.                                         |
 | `410`  | Sleutelversie van een aangeleverd omkeerbaar pseudoniem is niet meer beschikbaar. Opnieuw aanbieden van hetzelfde pseudoniem herstelt die versie niet.                                                                     |
 | `422`  | Ongeldig requestmodel, OIN, tijdstip of sleutelregistratiebewijs. Controleer de velden en foutlocaties.                                                                                                                    |
 | `500`  | Interne fout of mislukte directe pseudoniemberekening.                                                                                                                                                                     |
