@@ -584,7 +584,7 @@ De OPRF-evaluatie controleert of de geblindeerde invoer een geldig Ristretto255-
 
 ### Stap 1 — Persoonsnummer afschermen {#bsn-afschermen}
 
-Het onderstaande Python-voorbeeld gebruikt `requests`, `cryptography` en `pyoprf`. Voor `pyoprf` moet ook de native bibliotheek `liboprf` op het systeem beschikbaar zijn. Spreek één serialisatie af voor alle clients: een andere hoofdletter, andere veldvolgorde of witruimte in de gehashte invoer kan een ander pseudoniem opleveren. Het voorbeeld gebruikt exact `{"landCode":"NL","type":"bsn","value":"950000012"}` als UTF-8-invoer voor HKDF.
+Het onderstaande Python-voorbeeld gebruikt `requests`, `cryptography` en `pyoprf`. Voor `pyoprf` moet ook de native bibliotheek `liboprf` op het systeem beschikbaar zijn. Spreek één serialisatie af voor alle clients: een andere hoofdletter, andere veldvolgorde of witruimte in de gehashte invoer kan een ander pseudoniem opleveren. Het voorbeeld gebruikt exact `{"landCode":"NL","type":"BSN","value":"950000012"}` als UTF-8-invoer voor HKDF.
 
 `RECV_ORG` is het OIN met `oin:`-prefix. `RECV_SCOPE` is het domein dat bij de ontvangstsleutel is geregistreerd. De HKDF-context is exact `<RECV_ORG>|<RECV_SCOPE>|v1`. De suffix `v1` hoort bij deze invoerafspraak en is geen keuze voor een PRS-sleutelversie.
 
@@ -601,10 +601,11 @@ RECV_ORG = "oin:00000099000000001000"
 RECV_SCOPE = "nationale-verwijsindex"
 
 personal_id = json.dumps(
-    {"landCode": "NL", "type": "bsn", "value": "950000012"},
+    {"landCode": "NL", "type": "BSN", "value": "950000012"},
     sort_keys=True,
     separators=(",", ":"),
 ).encode("utf-8")
+# personal_id: b'{"landCode":"NL","type":"BSN","value":"950000012"}'
 
 hkdf = HKDF(
     algorithm=hashes.SHA256(),
