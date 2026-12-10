@@ -4,7 +4,7 @@ config:
     useMaxWidth: false
 ---
 stateDiagram-v2
-    [*] --> Actief: aanmelding (versie 0) of POST
+    [*] --> Actief: aanmelding, weer actief maken of POST
     [*] --> Gepland: POST met from_dt in de toekomst
     Gepland --> Actief: from_dt bereikt
     Actief --> Actief: PUT until_dt
