@@ -887,7 +887,7 @@ Een versie is actief wanneer `removed_at` leeg is, `from_dt` is bereikt en `unti
 
 Een versieobject bevat `id` (UUID), `organization_id` (interne organisatie-UUID), `version` (integer), `from_dt`, `until_dt` en `removed_at`. Tijdstippen bevatten een tijdzone, bijvoorbeeld `2026-11-01T00:00:00Z`. `until_dt` en `removed_at` kunnen `null` zijn.
 
-Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven starttijd mag in het verleden liggen. Een opgegeven `until_dt` moet in de toekomst en na `from_dt` liggen. Er moet al een versie voor de organisatie bestaan; anders volgt `409` en moet de initiële inrichting worden geregeld. `PUT` wijzigt alleen `until_dt`; een opgegeven eindtijd moet in de toekomst liggen. `null` of een lege JSON-body wist de bestaande eindtijd.
+Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven starttijd mag in het verleden liggen. Een opgegeven `until_dt` moet in de toekomst en na `from_dt` liggen. Er moet al een versie voor de organisatie bestaan; anders volgt `409` en moet de initiële inrichting worden geregeld. `PUT` wijzigt alleen `until_dt`; een opgegeven eindtijd moet in de toekomst liggen. `null` of een lege JSON-body wist de bestaande eindtijd. Een versie die al is verwijderd, kun je niet meer wijzigen: `PUT` geeft dan `409`. Er is geen beheerroute om een verwijderde versie te herstellen.
 
 #### Rotatie uitvoeren
 
@@ -896,7 +896,7 @@ Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven startti
 3. [Migreer je opgeslagen pseudoniemen](#sleutelversies-migreren) in de overgangsperiode.
 4. Rond de migratie af voordat de oude versie afloopt. Een afzonderlijk opruimproces verwijdert het verlopen berekeningssleutelmateriaal en registreert `removed_at`.
 
-Een omkeerbaar pseudoniem kan **alleen** worden teruggeleverd zolang zijn sleutelversie actief is. Daarna volgt `410 Gone`, ook als het opruimproces de versie nog niet heeft verwijderd. Er is geen beheerroute om een verwijderde versie te herstellen. Het wijzigen van een versie die al is verwijderd geeft `409`.
+Een omkeerbaar pseudoniem dat jouw organisatie heeft ontvangen, kun je **alleen** terugleveren of omzetten zolang de sleutelversie van jouw organisatie waaronder het is gemaakt actief is. Dat geldt ook als je het resultaat naar een andere organisatie stuurt. Daarna volgt `410 Gone`, ook als het opruimproces de versie nog niet heeft verwijderd.
 
 #### Voorbeeld: sleutelversie roteren
 
