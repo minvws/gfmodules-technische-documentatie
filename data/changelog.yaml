@@ -8,7 +8,7 @@
   changes:
     - tag: Nieuw
       type: new
-      text: "PRS: levenscyclus van sleutelversies met toestandsdiagram, voorbeeld, migratie van opgeslagen pseudoniemen, afhankelijkheden en beveiliging."
+      text: "PRS: levenscyclus van sleutelversies met toestandsdiagrammen voor een versie en voor een rotatie, voorbeeld, migratie van opgeslagen pseudoniemen, afhankelijkheden en beveiliging."
     - tag: Gecorrigeerd
       type: fix
       text: "PRS: een omkeerbaar pseudoniem is alleen terug te leveren zolang zijn sleutelversie actief is."

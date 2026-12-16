@@ -1,0 +1,22 @@
+---
+config:
+  look: neo
+  theme: redux
+  state:
+    useMaxWidth: false
+---
+stateDiagram-v2
+    state "Eén actieve versie" as Een
+    state "Nieuwe versie gepland" as Gepland
+    state "Overgangsperiode: oude en nieuwe versie actief" as Overgang
+    state "Geen actieve versie: verzenders krijgen 404" as Geen
+
+    [*] --> Een: aanmelding (versie 0)
+    Een --> Gepland: POST met from_dt in de toekomst
+    Een --> Overgang: POST zonder from_dt
+    Gepland --> Overgang: from_dt bereikt
+    Gepland --> Geen: until_dt van de oude versie vóór from_dt
+    Overgang --> Overgang: PUT until_dt op de oude versie
+    Overgang --> Een: until_dt van de oude versie bereikt
+    Een --> Geen: until_dt van de actieve versie bereikt
+    Geen --> Een: POST zonder body

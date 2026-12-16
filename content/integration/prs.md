@@ -896,6 +896,8 @@ Bij `POST` geldt: zonder `from_dt` start de versie direct; een opgegeven startti
 3. [Migreer je opgeslagen pseudoniemen](#sleutelversies-migreren) in de overgangsperiode.
 4. Rond de migratie af voordat de oude versie afloopt. Een afzonderlijk opruimproces verwijdert het verlopen berekeningssleutelmateriaal en registreert `removed_at`.
 
+![Organisatie tijdens een rotatie: één actieve versie, nieuwe versie gepland, overgangsperiode, geen actieve versie](/assets/img/sleutelversie-rotatie.svg)
+
 Een omkeerbaar pseudoniem dat jouw organisatie heeft ontvangen, kun je **alleen** terugleveren of omzetten zolang de sleutelversie van jouw organisatie waaronder het is gemaakt actief is. Dat geldt ook als je het resultaat naar een andere organisatie stuurt. Daarna volgt `410 Gone`, ook als het opruimproces de versie nog niet heeft verwijderd.
 
 #### Voorbeeld: sleutelversie roteren

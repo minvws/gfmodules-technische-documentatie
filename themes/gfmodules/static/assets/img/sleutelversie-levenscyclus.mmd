@@ -1,10 +1,12 @@
 ---
 config:
+  look: neo
+  theme: redux
   state:
     useMaxWidth: false
 ---
 stateDiagram-v2
-    [*] --> Actief: aanmelding (versie 0) of POST
+    [*] --> Actief: aanmelding (versie 0) of POST zonder from_dt
     [*] --> Gepland: POST met from_dt in de toekomst
     Gepland --> Actief: from_dt bereikt
     Actief --> Actief: PUT until_dt
